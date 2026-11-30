@@ -400,7 +400,6 @@ void spawn_player(Player* player, s8 playerIndex, f32 startingRow, f32 startingC
 void func_80039AE4(void) {
     switch (gActiveScreenMode) {
         case SCREEN_MODE_1P:
-        case SCREEN_MODE_3P_4P_SPLITSCREEN:
             if (gGamestate == ENDING) {
                 D_80165578 = 0x898;
                 D_8016557A = 0;
