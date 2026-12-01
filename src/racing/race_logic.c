@@ -12,7 +12,6 @@
 #include "main.h"
 #include "code_800029B0.h"
 #include "code_80057C60.h"
-#include "code_80281780.h"
 #include "update_objects.h"
 #include "menu_items.h"
 #include "cpu_vehicles_camera_path.h"
@@ -1201,43 +1200,6 @@ void func_802903B0(void) {
     gGotoMode = RACING;
 }
 
-// builds vs standings for ALL 8 players :)
-// if a player gets 0 points, an empty slot should never be ranked above
-// resolves ties based off of port priority (no other way)
-void build_vs_standings() {
-    s32 i,j;
-    u8 order[8];
-    u8 key;
-    u8 defaultCharacterIds[] = { 1, 2, 3, 4, 5, 6, 7, 0 };
-
-
-    for (i=0; i<8; i++) {
-        // default characters are mario for non-players
-        gCharacterIdByGPOverallRank[i] = 0;
-    }
-
-    for (i=0; i < gPlayerCount; i++) {
-        order[i] = i;
-    }
-
-
-    // insertion sort
-    for (i=1; i<8; i++) {
-        key = order[i];
-        j = i -1;
-        while (j>=0 && gVSPoints[order[j]] < gVSPoints[key]) {
-            order[j+1] = order[j];
-            j--;
-        }
-        order[j+1] = key;
-    }
-
-    for (i=0; i<gPlayerCount; i++) {
-        gCharacterIdByGPOverallRank[i] = gCharacterSelections[order[i]];
-    }
-    gPlayerWinningIndex = order[0];
-}
-
 // proceed to next track in selection (vs mode only)
 void gotoNextTrack(void) {
     s8 prevCupSelection;
@@ -1254,17 +1216,6 @@ void gotoNextTrack(void) {
             if (gCupSelection > 3) {
                 gCupSelection = 0; 
             }
-            
-        }
-        if (gCurrentCourseId == COURSE_RAINBOW_ROAD) {
-            // this spot in memory needs to be populated or else the ceremony wont run
-            // bcopy(&defaultCharacterIds, &gCharacterIdByGPOverallRank, 8);
-            build_vs_standings();
-            gGamestateNext = ENDING;
-            return; 
-        }
-        else {
-            gCurrentCourseId = gCupCourseOrder[gCupSelection][gCourseIndexInCup];
         }
     } 
     // VA track order
@@ -1292,16 +1243,6 @@ void gotoNextTrack(void) {
                 gCupSelection = MUSHROOM_CUP; 
             }
         }
-        if (gCurrentCourseId == COURSE_MARIO_RACEWAY) {
-            // this spot in memory needs to be populated or else the ceremony wont run
-            // bcopy(&defaultCharacterIds, &gCharacterIdByGPOverallRank, 8);
-            build_vs_standings();
-            gGamestateNext = ENDING;
-            return;
-        }
-        else {
-            gCurrentCourseId = gCupCourseOrder[gCupSelection][gCourseIndexInCup];
-        }
     }
     // random track order
     else if (gTournamentCourseMode == 2) {
@@ -1315,6 +1256,7 @@ void gotoNextTrack(void) {
         D_800DC540 = gCupSelection;
         gCourseIndexInCup = (s8) gPerCupIndexByCourseId[gCurrentCourseId];
     }
+    gCurrentCourseId = gCupCourseOrder[gCupSelection][gCourseIndexInCup];
     gIsInQuitToMenuTransition = 1;
     gQuitToMenuTransitionCounter = 5;
     gGotoMode = RACING;

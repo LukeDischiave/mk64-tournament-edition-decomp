@@ -55,7 +55,6 @@ void* gSomeDLBuffer;
  * has scored
  */
 s8 gGPPointsByCharacterId[8];
-s8 gVSPoints[8] = {0};
 s8 gCharacterIdByGPOverallRank[8];
 s8 D_8018D9D8;
 s8 D_8018D9D9;
@@ -5983,7 +5982,7 @@ void render_custom_overlay(void) {
 
     // version / date (smaller) - left-aligned to start under 'KART'
 
-    print_text1_left(x + 0x78, y + 0x06, "TE V2026-10-28 1.4b", 0, 0.65f, 0.65f);
+    print_text1_left(x + 0x78, y + 0x06, "TE V2026-11-30 1.5b", 0, 0.65f, 0.65f);
 
     // option name placeholders (second column) and values (third column)
     for (i = 0; i < CUSTOM_MENU_ROWS; i++) {
@@ -6149,7 +6148,7 @@ char* getNextCourseAbbrString(void) {
                 case COURSE_CHOCO_MOUNTAIN:
                     return "MR";
                 case COURSE_MARIO_RACEWAY:
-                    return "AWARDS";
+                    return "LR";
                 default:
                     break;
             }
@@ -6187,7 +6186,7 @@ char* getNextCourseAbbrString(void) {
                 case COURSE_BANSHEE_BOARDWALK:
                     return "RRd";
                 case COURSE_RAINBOW_ROAD:
-                    return "AWARDS";
+                    return "LR";
                 default:
                     break;
             }
@@ -7592,7 +7591,13 @@ void func_800A32B4(s32 arg0, s32 arg1, s32 characterId, s32 rank) {
     print_text_mode_1(arg0 + 0x62, arg1, "\"", 0, 0.7f, 0.7f);
     func_800939C8(arg0 + 0x6A, arg1, sp3C, 0, 0.7f, 0.7f);
 }
-/*Renders the Grand Prix "Driver's Points" scoreboard UI*/
+/*Renders the Grand Prix "Driver's Points" scoreboard UI for a MenuItem, 
+displaying the current round number, each player's rank and character 
+with animated text colors (cycling for human players, static for CPU), 
+the cup name, and the CC/engine class selection, with support for 
+both mid-race rankings (states 1-8) and final overall rankings
+ (state 9+), including a staggered reveal animation controlled by 
+ param1.*/
 void func_800A34A8(MenuItem* arg0) {
     s8 sp80[8];
     UNUSED s32 stackPadding0;
@@ -8826,9 +8831,6 @@ void func_800A6E94(s32 playerCount, s32 playerId, u8* placeAry) {
             if (gPlayerCountSelection1 == 3) {
                 points = (u8)((( (firsts * 2) + (seconds * 1) + (thirds * 0) + tally_overrides[i] ) % 33 + 33) % 33); 
             }
-            
-            // copy points into global array sorted by playerId
-            gVSPoints[i] = (s8)points;
 
             // convert to ascii char
             convert_number_to_ascii(points, pointsBuf);
@@ -8937,13 +8939,10 @@ void func_800A72FC(MenuItem* arg0) {
     s32 cupNameLength = (((f32) get_string_width(gCupNames[gCupSelection]) * 1) + 10) / 2;
     s32 ccNameLength = (((f32) get_string_width(D_800E76CC[gCCSelection]) * 1) + 10) / 2;
 
-    // don't render the text for CUP + CC on congratulations screen
-    if (gPlayerCount < 3) {
-        set_text_color(TEXT_YELLOW);
-        print_text1_center_mode_1(arg0->column - ccNameLength, arg0->row, gCupNames[gCupSelection], 0, 1, 1);
-        set_text_color(TEXT_YELLOW);
-        print_text1_center_mode_1(arg0->column + cupNameLength, arg0->row, D_800E76DC[gCCSelection], 0, 1, 1);
-    }
+    set_text_color(TEXT_YELLOW);
+    print_text1_center_mode_1(arg0->column - ccNameLength, arg0->row, gCupNames[gCupSelection], 0, 1, 1);
+    set_text_color(TEXT_YELLOW);
+    print_text1_center_mode_1(arg0->column + cupNameLength, arg0->row, D_800E76DC[gCCSelection], 0, 1, 1);
 }
 
 void func_800A7448(MenuItem* arg0) {
@@ -8951,19 +8950,16 @@ void func_800A7448(MenuItem* arg0) {
     s32 sp40;
     s32 sp3C;
     s32 thing = D_802874D8.unk1D;
-    // don't render the text for "you have been awarded the bronze/silver/gold cup"
-    if (gPlayerCount < 3) {
-        if (thing >= 3) {
-            set_text_color(TEXT_YELLOW);
-            print_text1_center_mode_1(arg0->column, arg0->row, D_800E7A98, 0, 0.75f, 0.75f);
-        } else {
-            sp40 = (s32) (((f32) (get_string_width(D_800E7A88[0]) + 5) * 0.75f) / 2);
-            sp3C = (s32) (((f32) (get_string_width(D_800E7A88[thing + 1]) + 5) * 0.75f) / 2);
-            set_text_color(TEXT_YELLOW);
-            print_text1_center_mode_1(arg0->column - sp3C, arg0->row, D_800E7A88[0], 0, 0.75f, 0.75f);
-            set_text_color(TEXT_YELLOW);
-            print_text1_center_mode_1(arg0->column + sp40, arg0->row, D_800E7A88[thing + 1], 0, 0.75f, 0.75f);
-        }
+    if (thing >= 3) {
+        set_text_color(TEXT_YELLOW);
+        print_text1_center_mode_1(arg0->column, arg0->row, D_800E7A98, 0, 0.75f, 0.75f);
+    } else {
+        sp40 = (s32) (((f32) (get_string_width(D_800E7A88[0]) + 5) * 0.75f) / 2);
+        sp3C = (s32) (((f32) (get_string_width(D_800E7A88[thing + 1]) + 5) * 0.75f) / 2);
+        set_text_color(TEXT_YELLOW);
+        print_text1_center_mode_1(arg0->column - sp3C, arg0->row, D_800E7A88[0], 0, 0.75f, 0.75f);
+        set_text_color(TEXT_YELLOW);
+        print_text1_center_mode_1(arg0->column + sp40, arg0->row, D_800E7A88[thing + 1], 0, 0.75f, 0.75f);
     }
 }
 
