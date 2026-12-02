@@ -369,11 +369,7 @@ s8 gTournamentMusic = 0;
 s8 gTournamentTrainBoat = 0;
 s8 gTournamentAA = 0;
 s8 gTournamentForceMap = 0;
-s8 gTournamentShellLimit = 0; // not currently in menu
 s8 gTournamentExtraMode = 0;
-s8 gPracticeMode = 0;
-s8 g200CC = 0;
-s8 gStrategicItems = 0;
 
 static const COURSES rand_courses[] = {
     COURSE_MARIO_RACEWAY,     // 0x00
@@ -5954,10 +5950,7 @@ void render_custom_overlay(void) {
         "mp train boat",
         "AA",
         "force minimap",
-        "extra",
-        "practice mode",
-        "200CC",
-        "4p strategic items"
+        "extra"
         /* keep last empty if CUSTOM_MENU_ROWS > 12 */
     };
 
@@ -6081,30 +6074,6 @@ void render_custom_overlay(void) {
              if (idx >= (int)(sizeof(extra_labels) / sizeof(extra_labels[0]))) idx = 0;
              print_text1_center_mode_1(x + 0x50, rowY, (char*)extra_labels[idx], 0, 0.6f, 0.6f);
              gTournamentExtraMode = idx;
-             break;
-        case 9:
-            /* practice: labels (default, enabled) */
-             idx = gCustomMenuOptionValues[i];
-             if (idx < 0) idx = 0;
-             if (idx >= (int)(sizeof(practice_labels) / sizeof(practice_labels[0]))) idx = 0;
-             print_text1_center_mode_1(x + 0x50, rowY, (char*)practice_labels[idx], 0, 0.6f, 0.6f);
-             gPracticeMode = idx;
-             break;
-        case 10:
-            /* 200cc: labels (default, enabled) */
-             idx = gCustomMenuOptionValues[i];
-             if (idx < 0) idx = 0;
-             if (idx >= (int)(sizeof(CC_200_labels) / sizeof(CC_200_labels[0]))) idx = 0;
-             print_text1_center_mode_1(x + 0x50, rowY, (char*)CC_200_labels[idx], 0, 0.6f, 0.6f);
-             g200CC = idx;
-             break;
-        case 11:
-            /* 4p strategic items: labels (default, enabled) */
-             idx = gCustomMenuOptionValues[i];
-             if (idx < 0) idx = 0;
-             if (idx >= (int)(sizeof(strategic_4p_labels) / sizeof(strategic_4p_labels[0]))) idx = 0;
-             print_text1_center_mode_1(x + 0x50, rowY, (char*)strategic_4p_labels[idx], 0, 0.6f, 0.6f);
-             gStrategicItems = idx;
              break;
         }
     }
@@ -8674,12 +8643,12 @@ void func_800A6BEC(UNUSED MenuItem* arg0) {
     }
 }
 
-        /*Iterates over all players and, based on the current mode selection,
-         calls either func_800A6E94 (for Versus mode) or func_800A6D94 
-         (for Battle mode) with a fixed first argument of 4 (4 PLAYER VERSUS), 
-         the current player index, and a corresponding global NMI-related 
-         variable (nmi_gVersusResults4P or gNmiUnknown6). The MenuItem parameter 
-         is unused.*/
+/*Iterates over all players and, based on the current mode selection,
+calls either func_800A6E94 (for Versus mode) or func_800A6D94 
+(for Battle mode) with a fixed first argument of 4 (4 PLAYER VERSUS), 
+the current player index, and a corresponding global NMI-related 
+variable (nmi_gVersusResults4P or gNmiUnknown6). The MenuItem parameter 
+is unused.*/
 void func_800A6CC0(UNUSED MenuItem* arg0) {
     s32 var_s0;
 
