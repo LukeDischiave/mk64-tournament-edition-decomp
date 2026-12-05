@@ -51,5 +51,12 @@ Planned enhancements and fixes can be found on the [issues page](https://github.
 If you have ideas or suggestions, please open an issue or reach out to Climatee or zserf to discuss.
 
 ## CREDITS
-- Megamech + the mk64 decomp team, and abitalive
-- Please credit Climatee, zserf, and dntn31 if you decided to fork this specific repo
+- **Active developers:** 
+  - Climatee (Project owner)
+  - zserf
+- **Contributors:** 
+  - Deadhamster35
+- **Special Thanks:**
+  - Abney, dntn31 & Weatherton for early consulting
+  - Abitalive, Weatherton, Abney & Sully for their work on the original tournament edition
+  - Megamech and the entire mk64 decomp team

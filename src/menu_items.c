@@ -5978,7 +5978,9 @@ void render_custom_overlay(void) {
     set_text_color(TEXT_YELLOW);
 
     // title (centered)
-    print_text1_center_mode_1(x, y - 0x28, "WEATHERTON  ABNEY  CLIMATEE  ZSERF  DNTN31", 0, 0.60f, 0.60f);
+    print_text1_center_mode_1(x, y - 40, "github.com", 0, 0.60f, 0.60f);
+    print_text1_center_mode_1(x, y - 29, "LukeDischiave", 0, 0.60f, 0.60f);
+    print_text1_center_mode_1(x, y - 18, "mk64-tournament-edition-decomp", 0, 0.60f, 0.60f);
 
     // version / date (smaller) - left-aligned to start under 'KART'
 
