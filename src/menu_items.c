@@ -369,7 +369,11 @@ s8 gTournamentMusic = 0;
 s8 gTournamentTrainBoat = 0;
 s8 gTournamentAA = 0;
 s8 gTournamentForceMap = 0;
+s8 gTournamentShellLimit = 0; // not currently in menu
 s8 gTournamentExtraMode = 0;
+s8 gPracticeMode = 0;
+s8 g200CC = 0;
+s8 gStrategicItems = 0;
 
 static const COURSES rand_courses[] = {
     COURSE_MARIO_RACEWAY,     // 0x00
@@ -752,7 +756,7 @@ char* D_800E798C[] = {
     "",
 };
 
-char* D_800E7A34[] = {
+char* gCannotSaveText[] = {
     "RACE DATA CANNOT ",
     "BE SAVED FOR GHOST",
 };
@@ -1488,9 +1492,9 @@ void func_80091FA4(void) {
     add_menu_item(MENU_ITEM_PAUSE, 0, 0, MENU_ITEM_PRIORITY_0);
     if (gModeSelection == TIME_TRIALS) {
         add_menu_item(MENU_ITEM_TYPE_0BE, 0, 0, MENU_ITEM_PRIORITY_0);
-        add_menu_item(MENU_ITEM_TYPE_10E, 0, 0, MENU_ITEM_PRIORITY_0);
+        add_menu_item(MENU_ITEM_CANNOT_SAVE, 0, 0, MENU_ITEM_PRIORITY_0);
     }
-    if ((D_8015F890 != 0) && (gModeSelection == TIME_TRIALS)) {
+    if ((isTimeTrialReplay != 0) && (gModeSelection == TIME_TRIALS)) {
         add_menu_item(MENU_ITEM_END_COURSE_OPTION, 0, 0, MENU_ITEM_PRIORITY_0);
     }
     if (!(gControllerBits & 1) && (gDemoUseController != 0)) {
@@ -4821,11 +4825,16 @@ void func_8009CE64(s32 arg0) {
                 var_a1 = 0;
                 temp_v0 = find_menu_items(0x000000B0);
                 if (temp_v0 != NULL) {
-                    // EVENT HANDLER FOR VS MENU
+                    // EVENT HANDLER FOR VS MENU (and battle mode apparently)
                     switch (temp_v0->state) { /* switch 8; irregular */
                         case 10:              /* switch 8 */
-                            // go to next track in selection (VS mode)
-                            gotoNextTrack();
+                            if (gModeSelection == VERSUS && ((gPlayerCount == 3) || (gPlayerCount == 4))) {
+                                // go to next track in selection (VS mode)
+                                gotoNextTrack();
+                            }
+                            else {
+                                func_802903B0();
+                            }
                             break;
                         case 11: /* switch 8 */
                             // course change (vs mode)
@@ -4837,8 +4846,14 @@ void func_8009CE64(s32 arg0) {
                             break;
                         default: /* switch 8 */
                         case 13: /* switch 8 */
-                            // retry (vs mode)
-                            func_802903B0();
+                            if (gModeSelection == VERSUS && ((gPlayerCount == 3) || (gPlayerCount == 4))) {
+                                // retry (vs mode)
+                                func_802903B0();
+                            }
+                            else {
+                                // quit function
+                                func_80290338();
+                            }
                             break;
                     }
                 } else {
@@ -4896,27 +4911,27 @@ void func_8009CE64(s32 arg0) {
                             switch (temp_v0->state) { /* switch 2 */
                                 case 11:              /* switch 2 */
                                     D_8015F892 = 1;
-                                    D_8015F890 = 0;
+                                    isTimeTrialReplay = 0;
                                     func_802903B0();
                                     break;
                                 case 12: /* switch 2 */
                                     D_8015F892 = 0;
-                                    D_8015F890 = 0;
+                                    isTimeTrialReplay = 0;
                                     func_80290388();
                                     break;
                                 case 13: /* switch 2 */
                                     D_8015F892 = 0;
-                                    D_8015F890 = 0;
+                                    isTimeTrialReplay = 0;
                                     func_80290360();
                                     break;
                                 case 14: /* switch 2 */
                                     D_8015F892 = 0;
-                                    D_8015F890 = 0;
+                                    isTimeTrialReplay = 0;
                                     func_80290338();
                                     break;
                                 case 15: /* switch 2 */
                                     D_8015F892 = 0;
-                                    D_8015F890 = 1;
+                                    isTimeTrialReplay = 1;
                                     func_802903B0();
                                     break;
                                 default: /* switch 2 */
@@ -5939,7 +5954,10 @@ void render_custom_overlay(void) {
         "mp train boat",
         "AA",
         "force minimap",
-        "extra"
+        "extra",
+        "practice mode",
+        "200CC",
+        "4p strategic items"
         /* keep last empty if CUSTOM_MENU_ROWS > 12 */
     };
 
@@ -5953,14 +5971,20 @@ void render_custom_overlay(void) {
     static const char* AA_labels[] = {"default", "disabled"};
     static const char* minimap_labels[] = {"default", "prog view", "map"};
     static const char* extra_labels[] = {"default", "enabled"};
+    static const char* practice_labels[] = {"default", "enabled"};
+    static const char* CC_200_labels[] = {"default", "enabled"};
+    static const char* strategic_4p_labels[] = {"default", "enabled"};
 
     set_text_color(TEXT_YELLOW);
 
     // title (centered)
-    print_text1_center_mode_1(x, y - 0x28, "WEATHERTON  ABNEY  CLIMATEE  ZSERF  DNTN31", 0, 0.60f, 0.60f);
+    print_text1_center_mode_1(x, y - 40, "github.com", 0, 0.60f, 0.60f);
+    print_text1_center_mode_1(x, y - 29, "LukeDischiave", 0, 0.60f, 0.60f);
+    print_text1_center_mode_1(x, y - 18, "mk64-tournament-edition-decomp", 0, 0.60f, 0.60f);
 
     // version / date (smaller) - left-aligned to start under 'KART'
-    print_text1_left(x + 0x78, y + 0x06, "TE V2026-09-02 1.0", 0, 0.65f, 0.65f);
+
+    print_text1_left(x + 0x78, y + 0x06, "TE V2026-12-02 2.0", 0, 0.65f, 0.65f);
 
     // option name placeholders (second column) and values (third column)
     for (i = 0; i < CUSTOM_MENU_ROWS; i++) {
@@ -6059,6 +6083,30 @@ void render_custom_overlay(void) {
              if (idx >= (int)(sizeof(extra_labels) / sizeof(extra_labels[0]))) idx = 0;
              print_text1_center_mode_1(x + 0x50, rowY, (char*)extra_labels[idx], 0, 0.6f, 0.6f);
              gTournamentExtraMode = idx;
+             break;
+        case 9:
+            /* practice: labels (default, enabled) */
+             idx = gCustomMenuOptionValues[i];
+             if (idx < 0) idx = 0;
+             if (idx >= (int)(sizeof(practice_labels) / sizeof(practice_labels[0]))) idx = 0;
+             print_text1_center_mode_1(x + 0x50, rowY, (char*)practice_labels[idx], 0, 0.6f, 0.6f);
+             gPracticeMode = idx;
+             break;
+        case 10:
+            /* 200cc: labels (default, enabled) */
+             idx = gCustomMenuOptionValues[i];
+             if (idx < 0) idx = 0;
+             if (idx >= (int)(sizeof(CC_200_labels) / sizeof(CC_200_labels[0]))) idx = 0;
+             print_text1_center_mode_1(x + 0x50, rowY, (char*)CC_200_labels[idx], 0, 0.6f, 0.6f);
+             g200CC = idx;
+             break;
+        case 11:
+            /* 4p strategic items: labels (default, enabled) */
+             idx = gCustomMenuOptionValues[i];
+             if (idx < 0) idx = 0;
+             if (idx >= (int)(sizeof(strategic_4p_labels) / sizeof(strategic_4p_labels[0]))) idx = 0;
+             print_text1_center_mode_1(x + 0x50, rowY, (char*)strategic_4p_labels[idx], 0, 0.6f, 0.6f);
+             gStrategicItems = idx;
              break;
         }
     }
@@ -6630,7 +6678,7 @@ void render_menus(MenuItem* arg0) {
             case MENU_ITEM_TYPE_0F1: /* switch 6 */
                 gDisplayListHead = render_menu_textures(gDisplayListHead, D_02004638, arg0->column, arg0->row);
                 break;
-            case MENU_ITEM_TYPE_10E: /* switch 6 */
+            case MENU_ITEM_CANNOT_SAVE: /* switch 6 */
                 func_800A70E8(arg0);
                 break;
             case MENU_ITEM_TYPE_12B: /* switch 6 */
@@ -7545,7 +7593,13 @@ void func_800A32B4(s32 arg0, s32 arg1, s32 characterId, s32 rank) {
     print_text_mode_1(arg0 + 0x62, arg1, "\"", 0, 0.7f, 0.7f);
     func_800939C8(arg0 + 0x6A, arg1, sp3C, 0, 0.7f, 0.7f);
 }
-/*Renders the Grand Prix "Driver's Points" scoreboard UI*/
+/*Renders the Grand Prix "Driver's Points" scoreboard UI for a MenuItem, 
+displaying the current round number, each player's rank and character 
+with animated text colors (cycling for human players, static for CPU), 
+the cup name, and the CC/engine class selection, with support for 
+both mid-race rankings (states 1-8) and final overall rankings
+ (state 9+), including a staggered reveal animation controlled by 
+ param1.*/
 void func_800A34A8(MenuItem* arg0) {
     s8 sp80[8];
     UNUSED s32 stackPadding0;
@@ -8622,12 +8676,12 @@ void func_800A6BEC(UNUSED MenuItem* arg0) {
     }
 }
 
-/*Iterates over all players and, based on the current mode selection,
-calls either func_800A6E94 (for Versus mode) or func_800A6D94 
-(for Battle mode) with a fixed first argument of 4 (4 PLAYER VERSUS), 
-the current player index, and a corresponding global NMI-related 
-variable (nmi_gVersusResults4P or gNmiUnknown6). The MenuItem parameter 
-is unused.*/
+        /*Iterates over all players and, based on the current mode selection,
+         calls either func_800A6E94 (for Versus mode) or func_800A6D94 
+         (for Battle mode) with a fixed first argument of 4 (4 PLAYER VERSUS), 
+         the current player index, and a corresponding global NMI-related 
+         variable (nmi_gVersusResults4P or gNmiUnknown6). The MenuItem parameter 
+         is unused.*/
 void func_800A6CC0(UNUSED MenuItem* arg0) {
     s32 var_s0;
 
@@ -8779,7 +8833,7 @@ void func_800A6E94(s32 playerCount, s32 playerId, u8* placeAry) {
             if (gPlayerCountSelection1 == 3) {
                 points = (u8)((( (firsts * 2) + (seconds * 1) + (thirds * 0) + tally_overrides[i] ) % 33 + 33) % 33); 
             }
-            
+
             // convert to ascii char
             convert_number_to_ascii(points, pointsBuf);
 
@@ -8851,8 +8905,8 @@ void func_800A70E8(MenuItem* arg0) {
     s32 stringIndex;
 
     if (arg0->state == 1) {
-        var_s0 = get_string_width(D_800E7A34[0]) * 0.45f;
-        temp_f6 = get_string_width(D_800E7A34[1]) * 0.45f;
+        var_s0 = get_string_width(gCannotSaveText[0]) * 0.45f;
+        temp_f6 = get_string_width(gCannotSaveText[1]) * 0.45f;
         if (var_s0 < temp_f6) {
             var_s0 = temp_f6;
         }
@@ -8865,7 +8919,7 @@ void func_800A70E8(MenuItem* arg0) {
         gDPSetPrimColor(gDisplayListHead++, 0, 0, 0x00, 0x00, 0x00, alpha);
         set_text_color(TEXT_RED);
         for (loopIndex = 0x2C, stringIndex = 0; loopIndex < 0x40; loopIndex += 0xA, stringIndex++) {
-            print_text_mode_2(0x000000C0, loopIndex, D_800E7A34[stringIndex], 0, 0.45f, 0.45f);
+            print_text_mode_2(0x000000C0, loopIndex, gCannotSaveText[stringIndex], 0, 0.45f, 0.45f);
         }
     }
 }
@@ -8886,6 +8940,7 @@ void func_800A72FC(MenuItem* arg0) {
     UNUSED s32 pad;
     s32 cupNameLength = (((f32) get_string_width(gCupNames[gCupSelection]) * 1) + 10) / 2;
     s32 ccNameLength = (((f32) get_string_width(D_800E76CC[gCCSelection]) * 1) + 10) / 2;
+
     set_text_color(TEXT_YELLOW);
     print_text1_center_mode_1(arg0->column - ccNameLength, arg0->row, gCupNames[gCupSelection], 0, 1, 1);
     set_text_color(TEXT_YELLOW);
@@ -9330,7 +9385,7 @@ void handle_menus_with_pri_arg(s32 priSpecial) {
             case MENU_ITEM_TYPE_0BE: /* switch 8 */
                 func_800AEF14(entry);
                 break;
-            case MENU_ITEM_TYPE_10E: /* switch 8 */
+            case MENU_ITEM_CANNOT_SAVE: /* switch 8 */
                 func_800AEF74(entry);
                 break;
             case MENU_ITEM_TYPE_12B: /* switch 8 */
@@ -11968,7 +12023,7 @@ void func_800AD2E8(MenuItem* arg0) {
             }
             switch (arg0->param1) { /* switch 3 */
                 case 5:             /* switch 3 */
-                    D_8015F890 = 0;
+                    isTimeTrialReplay = 0;
                     D_8015F892 = 1;
                     func_802903B0();
                     break;
@@ -11982,7 +12037,7 @@ void func_800AD2E8(MenuItem* arg0) {
                     func_80290338();
                     break;
                 case 9: /* switch 3 */
-                    D_8015F890 = 1;
+                    isTimeTrialReplay = 1;
                     D_8015F892 = 0;
                     func_802903B0();
                     break;

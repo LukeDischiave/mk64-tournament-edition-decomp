@@ -133,9 +133,8 @@ void regulate_cpu_speed(s32 playerId, f32 targetSpeed, Player* player) {
     s32 var_a1;
 
     speed = player->speed;
-    if (!(player->effects & BANANA_SPINOUT_EFFECT) && !(player->effects & DRIVING_SPINOUT_EFFECT) &&
-        !(player->effects & LIGHTNING_STRIKE_EFFECT) && !(player->triggers & VERTICAL_TUMBLE_TRIGGER) &&
-        !(player->triggers & HIT_BY_STAR_TRIGGER) && !(player->triggers & HIGH_TUMBLE_TRIGGER) &&
+    if (!(player->effects & BANANA_SPINOUT_EFFECT) && !(player->effects & DRIVING_SPINOUT_EFFECT) && !(player->effects & LIGHTNING_STRIKE_EFFECT) &&
+        !(player->triggers & VERTICAL_TUMBLE_TRIGGER) && !(player->triggers & HIT_BY_STAR_TRIGGER) && !(player->triggers & HIGH_TUMBLE_TRIGGER) &&
         !(player->triggers & LOW_TUMBLE_TRIGGER)) {
         if (gCurrentCourseId == COURSE_AWARD_CEREMONY) {
             func_80007FA4(playerId, player, speed);
@@ -146,6 +145,12 @@ void regulate_cpu_speed(s32 playerId, f32 targetSpeed, Player* player) {
                 player->velocity[2] = 0.0f;
             }
         } else {
+            if (gPracticeMode) {
+                if ((gModeSelection == VERSUS) && (player->type & PLAYER_PRACTICE)) {
+                    player_accelerate_alternative(player);
+                    return;
+                }
+            }
             var_f0 = 3.3333333f;
             switch (gCCSelection) { /* irregular */
                 case CC_100:

@@ -80,6 +80,38 @@ extern StaffGhost* d_mario_raceway_staff_ghost;
 extern StaffGhost* d_royal_raceway_staff_ghost;
 extern StaffGhost* d_luigi_raceway_staff_ghost;
 
+//These functions save/restore the state of Ghost Replays
+//Same concept as featured in save_state.c, load/restore to RAM copies.
+void SaveStateGetReplayCursor(SaveStateReplayCursor *out) {
+    out->playerButtonsPrev = sPlayerGhostButtonsPrev;
+    out->playerFramesRemaining = sPlayerGhostFramesRemaining;
+    out->playerReplayIdx = sPlayerGhostReplayIdx;
+    out->courseButtonsPrev = sButtonsPrevCourseGhost;
+    out->courseFramesRemaining = sCourseGhostFramesRemaining;
+    out->courseReplayIdx = sCourseGhostReplayIdx;
+    out->postTTButtonsPrev = sPostTTButtonsPrev;
+    out->postTTFramesRemaining = sPostTTFramesRemaining;
+    out->postTTReplayIdx = sPostTTReplayIdx;
+    out->replayBuffer = D_802BFB80;
+    out->playerInputIdx = sPlayerInputIdx;
+    out->replayCannotSave = gPostTimeTrialReplayCannotSave;
+}
+
+void SaveStateSetReplayCursor(SaveStateReplayCursor *in) {
+    sPlayerGhostButtonsPrev = in->playerButtonsPrev;
+    sPlayerGhostFramesRemaining = in->playerFramesRemaining;
+    sPlayerGhostReplayIdx = in->playerReplayIdx;
+    sButtonsPrevCourseGhost = in->courseButtonsPrev;
+    sCourseGhostFramesRemaining = in->courseFramesRemaining;
+    sCourseGhostReplayIdx = in->courseReplayIdx;
+    sPostTTButtonsPrev = in->postTTButtonsPrev;
+    sPostTTFramesRemaining = in->postTTFramesRemaining;
+    sPostTTReplayIdx = in->postTTReplayIdx;
+    D_802BFB80 = in->replayBuffer;
+    sPlayerInputIdx = in->playerInputIdx;
+    gPostTimeTrialReplayCannotSave = in->replayCannotSave;
+}
+
 void load_course_ghost(void) {
     sCourseGhostReplay = (u32*) &D_802BFB80.arraySize8[0][2][3];
     osInvalDCache(&sCourseGhostReplay[0], 0x4000);
@@ -218,7 +250,7 @@ void func_80005310(void) {
 
         if (gModeSelection == TIME_TRIALS && gActiveScreenMode == SCREEN_MODE_1P) {
 
-            if (D_8015F890 == 1) {
+            if (isTimeTrialReplay == 1) {
                 load_post_time_trial_replay();
                 if (D_80162DD8 == 0) {
                     load_player_ghost();
@@ -556,7 +588,7 @@ void func_80005B18(void) {
                 sReplayGhostBufferSize = D_80162D86;
                 D_80162DDC = 1;
             }
-            if ((gPlayerOne->type & 0x800) == 0x800) {
+            if ((gPlayerOne->type & PLAYER_CINEMATIC_MODE) == PLAYER_CINEMATIC_MODE) {
                 func_80005AE8(gPlayerTwo);
                 func_80005AE8(gPlayerThree);
             } else {
@@ -598,7 +630,7 @@ void func_80005E6C(void) {
 }
 
 void replays_loop(void) {
-    if (D_8015F890 == 1) {
+    if (isTimeTrialReplay == 1) {
         func_80005E6C();
         return;
     }

@@ -17,6 +17,7 @@
 #endif
 
 #define MTX_OBJECT_POOL_SIZE 128
+#define MTX_OBJECT_POOL_SIZE_EXTRA 256
 
 //! @todo Verify with proper documentation
 // functions called by mtxShadow multiply by 8
@@ -61,6 +62,7 @@ typedef struct {
 } CollisionGrid;
 
 void create_thread(OSThread*, OSId, void (*entry)(void*), void*, void*, OSPri);
+void check_expansion_pak(void);
 void main_func(void);
 void thread1_idle(void*);
 void setup_mesg_queues(void);
@@ -229,6 +231,7 @@ extern s32 D_800DC56C[];
 extern s16 sNumVBlanks;
 extern f32 gVBlankTimer;
 extern f32 gCourseTimer;
+extern s8 gExpansionPAK;
 
 // end of definition of main.c variables
 

@@ -36,6 +36,109 @@
 #include "data/some_data.h"
 #include "memory.h"
 
+// 4p vs item curve tuning:
+// 1st: Banana 35%, Banana Bunch 10%, Green Shell 25%, Red Shell 10%, Fake Item Box 5%, Boo 5%, Mushroom 10%.
+// 2nd: Banana 10%, Banana Bunch 10%, Green Shell 10%, Triple Green Shell 15%, Red Shell 10%, Triple Red Shell 5%, Fake Item Box 5%, Boo 5%, Mushroom 10%, Triple Mushroom 20%.
+// 3rd: Banana 5%, Banana Bunch 5%, Green Shell 5%, Triple Green Shell 15%, Red Shell 10%, Triple Red Shell 10%, Fake Item Box 5%, Boo 5%, Mushroom 5%, Triple Mushroom 25%, Blue Shell 10%.
+// 4th: Red Shell 5%, Triple Green Shell 15%, Triple Red Shell 25%, Blue Shell 15%, Mushroom 5%, Triple Mushroom 35%.
+u8 common_4p_strategic_item_curve[][100] = {
+    // 1st
+    {
+        ITEM_BANANA, ITEM_BANANA, ITEM_BANANA, ITEM_BANANA, ITEM_BANANA,
+        ITEM_BANANA, ITEM_BANANA, ITEM_BANANA, ITEM_BANANA, ITEM_BANANA,
+        ITEM_BANANA, ITEM_BANANA, ITEM_BANANA, ITEM_BANANA, ITEM_BANANA,
+        ITEM_BANANA, ITEM_BANANA, ITEM_BANANA, ITEM_BANANA, ITEM_BANANA,
+        ITEM_BANANA, ITEM_BANANA, ITEM_BANANA, ITEM_BANANA, ITEM_BANANA,
+        ITEM_BANANA, ITEM_BANANA, ITEM_BANANA, ITEM_BANANA, ITEM_BANANA,
+        ITEM_BANANA, ITEM_BANANA, ITEM_BANANA, ITEM_BANANA, ITEM_BANANA,
+        ITEM_BANANA_BUNCH, ITEM_BANANA_BUNCH, ITEM_BANANA_BUNCH, ITEM_BANANA_BUNCH, ITEM_BANANA_BUNCH,
+        ITEM_BANANA_BUNCH, ITEM_BANANA_BUNCH, ITEM_BANANA_BUNCH, ITEM_BANANA_BUNCH, ITEM_BANANA_BUNCH,
+        ITEM_GREEN_SHELL, ITEM_GREEN_SHELL, ITEM_GREEN_SHELL, ITEM_GREEN_SHELL, ITEM_GREEN_SHELL,
+        ITEM_GREEN_SHELL, ITEM_GREEN_SHELL, ITEM_GREEN_SHELL, ITEM_GREEN_SHELL, ITEM_GREEN_SHELL,
+        ITEM_GREEN_SHELL, ITEM_GREEN_SHELL, ITEM_GREEN_SHELL, ITEM_GREEN_SHELL, ITEM_GREEN_SHELL,
+        ITEM_GREEN_SHELL, ITEM_GREEN_SHELL, ITEM_GREEN_SHELL, ITEM_GREEN_SHELL, ITEM_GREEN_SHELL,
+        ITEM_GREEN_SHELL, ITEM_GREEN_SHELL, ITEM_GREEN_SHELL, ITEM_GREEN_SHELL, ITEM_GREEN_SHELL,
+        ITEM_RED_SHELL, ITEM_RED_SHELL, ITEM_RED_SHELL, ITEM_RED_SHELL, ITEM_RED_SHELL,
+        ITEM_RED_SHELL, ITEM_RED_SHELL, ITEM_RED_SHELL, ITEM_RED_SHELL, ITEM_RED_SHELL,
+        ITEM_FAKE_ITEM_BOX, ITEM_FAKE_ITEM_BOX, ITEM_FAKE_ITEM_BOX, ITEM_FAKE_ITEM_BOX, ITEM_FAKE_ITEM_BOX,
+        ITEM_BOO, ITEM_BOO, ITEM_BOO, ITEM_BOO, ITEM_BOO,
+        ITEM_MUSHROOM, ITEM_MUSHROOM, ITEM_MUSHROOM, ITEM_MUSHROOM, ITEM_MUSHROOM,
+        ITEM_MUSHROOM, ITEM_MUSHROOM, ITEM_MUSHROOM, ITEM_MUSHROOM, ITEM_MUSHROOM,
+    },
+
+    // 2nd
+    {
+        ITEM_BANANA, ITEM_BANANA, ITEM_BANANA, ITEM_BANANA, ITEM_BANANA,
+        ITEM_BANANA, ITEM_BANANA, ITEM_BANANA, ITEM_BANANA, ITEM_BANANA,
+        ITEM_BANANA_BUNCH, ITEM_BANANA_BUNCH, ITEM_BANANA_BUNCH, ITEM_BANANA_BUNCH, ITEM_BANANA_BUNCH,
+        ITEM_BANANA_BUNCH, ITEM_BANANA_BUNCH, ITEM_BANANA_BUNCH, ITEM_BANANA_BUNCH, ITEM_BANANA_BUNCH,
+        ITEM_GREEN_SHELL, ITEM_GREEN_SHELL, ITEM_GREEN_SHELL, ITEM_GREEN_SHELL, ITEM_GREEN_SHELL,
+        ITEM_GREEN_SHELL, ITEM_GREEN_SHELL, ITEM_GREEN_SHELL, ITEM_GREEN_SHELL, ITEM_GREEN_SHELL,
+        ITEM_TRIPLE_GREEN_SHELL, ITEM_TRIPLE_GREEN_SHELL, ITEM_TRIPLE_GREEN_SHELL, ITEM_TRIPLE_GREEN_SHELL, ITEM_TRIPLE_GREEN_SHELL,
+        ITEM_TRIPLE_GREEN_SHELL, ITEM_TRIPLE_GREEN_SHELL, ITEM_TRIPLE_GREEN_SHELL, ITEM_TRIPLE_GREEN_SHELL, ITEM_TRIPLE_GREEN_SHELL,
+        ITEM_TRIPLE_GREEN_SHELL, ITEM_TRIPLE_GREEN_SHELL, ITEM_TRIPLE_GREEN_SHELL, ITEM_TRIPLE_GREEN_SHELL, ITEM_TRIPLE_GREEN_SHELL,
+        ITEM_RED_SHELL, ITEM_RED_SHELL, ITEM_RED_SHELL, ITEM_RED_SHELL, ITEM_RED_SHELL,
+        ITEM_RED_SHELL, ITEM_RED_SHELL, ITEM_RED_SHELL, ITEM_RED_SHELL, ITEM_RED_SHELL,
+        ITEM_TRIPLE_RED_SHELL, ITEM_TRIPLE_RED_SHELL, ITEM_TRIPLE_RED_SHELL, ITEM_TRIPLE_RED_SHELL, ITEM_TRIPLE_RED_SHELL,
+        ITEM_FAKE_ITEM_BOX, ITEM_FAKE_ITEM_BOX, ITEM_FAKE_ITEM_BOX, ITEM_FAKE_ITEM_BOX, ITEM_FAKE_ITEM_BOX,
+        ITEM_BOO, ITEM_BOO, ITEM_BOO, ITEM_BOO, ITEM_BOO,
+        ITEM_MUSHROOM, ITEM_MUSHROOM, ITEM_MUSHROOM, ITEM_MUSHROOM, ITEM_MUSHROOM,
+        ITEM_MUSHROOM, ITEM_MUSHROOM, ITEM_MUSHROOM, ITEM_MUSHROOM, ITEM_MUSHROOM,
+        ITEM_TRIPLE_MUSHROOM, ITEM_TRIPLE_MUSHROOM, ITEM_TRIPLE_MUSHROOM, ITEM_TRIPLE_MUSHROOM, ITEM_TRIPLE_MUSHROOM,
+        ITEM_TRIPLE_MUSHROOM, ITEM_TRIPLE_MUSHROOM, ITEM_TRIPLE_MUSHROOM, ITEM_TRIPLE_MUSHROOM, ITEM_TRIPLE_MUSHROOM,
+        ITEM_TRIPLE_MUSHROOM, ITEM_TRIPLE_MUSHROOM, ITEM_TRIPLE_MUSHROOM, ITEM_TRIPLE_MUSHROOM, ITEM_TRIPLE_MUSHROOM,
+        ITEM_TRIPLE_MUSHROOM, ITEM_TRIPLE_MUSHROOM, ITEM_TRIPLE_MUSHROOM, ITEM_TRIPLE_MUSHROOM, ITEM_TRIPLE_MUSHROOM,
+    },
+
+    // 3rd
+    {
+        ITEM_BANANA, ITEM_BANANA, ITEM_BANANA, ITEM_BANANA, ITEM_BANANA,
+        ITEM_BANANA_BUNCH, ITEM_BANANA_BUNCH, ITEM_BANANA_BUNCH, ITEM_BANANA_BUNCH, ITEM_BANANA_BUNCH,
+        ITEM_GREEN_SHELL, ITEM_GREEN_SHELL, ITEM_GREEN_SHELL, ITEM_GREEN_SHELL, ITEM_GREEN_SHELL,
+        ITEM_TRIPLE_GREEN_SHELL, ITEM_TRIPLE_GREEN_SHELL, ITEM_TRIPLE_GREEN_SHELL, ITEM_TRIPLE_GREEN_SHELL, ITEM_TRIPLE_GREEN_SHELL,
+        ITEM_TRIPLE_GREEN_SHELL, ITEM_TRIPLE_GREEN_SHELL, ITEM_TRIPLE_GREEN_SHELL, ITEM_TRIPLE_GREEN_SHELL, ITEM_TRIPLE_GREEN_SHELL,
+        ITEM_TRIPLE_GREEN_SHELL, ITEM_TRIPLE_GREEN_SHELL, ITEM_TRIPLE_GREEN_SHELL, ITEM_TRIPLE_GREEN_SHELL, ITEM_TRIPLE_GREEN_SHELL,
+        ITEM_RED_SHELL, ITEM_RED_SHELL, ITEM_RED_SHELL, ITEM_RED_SHELL, ITEM_RED_SHELL,
+        ITEM_RED_SHELL, ITEM_RED_SHELL, ITEM_RED_SHELL, ITEM_RED_SHELL, ITEM_RED_SHELL,
+        ITEM_TRIPLE_RED_SHELL, ITEM_TRIPLE_RED_SHELL, ITEM_TRIPLE_RED_SHELL, ITEM_TRIPLE_RED_SHELL, ITEM_TRIPLE_RED_SHELL,
+        ITEM_TRIPLE_RED_SHELL, ITEM_TRIPLE_RED_SHELL, ITEM_TRIPLE_RED_SHELL, ITEM_TRIPLE_RED_SHELL, ITEM_TRIPLE_RED_SHELL,
+        ITEM_FAKE_ITEM_BOX, ITEM_FAKE_ITEM_BOX, ITEM_FAKE_ITEM_BOX, ITEM_FAKE_ITEM_BOX, ITEM_FAKE_ITEM_BOX,
+        ITEM_BOO, ITEM_BOO, ITEM_BOO, ITEM_BOO, ITEM_BOO,
+        ITEM_MUSHROOM, ITEM_MUSHROOM, ITEM_MUSHROOM, ITEM_MUSHROOM, ITEM_MUSHROOM,
+        ITEM_TRIPLE_MUSHROOM, ITEM_TRIPLE_MUSHROOM, ITEM_TRIPLE_MUSHROOM, ITEM_TRIPLE_MUSHROOM, ITEM_TRIPLE_MUSHROOM,
+        ITEM_TRIPLE_MUSHROOM, ITEM_TRIPLE_MUSHROOM, ITEM_TRIPLE_MUSHROOM, ITEM_TRIPLE_MUSHROOM, ITEM_TRIPLE_MUSHROOM,
+        ITEM_TRIPLE_MUSHROOM, ITEM_TRIPLE_MUSHROOM, ITEM_TRIPLE_MUSHROOM, ITEM_TRIPLE_MUSHROOM, ITEM_TRIPLE_MUSHROOM,
+        ITEM_TRIPLE_MUSHROOM, ITEM_TRIPLE_MUSHROOM, ITEM_TRIPLE_MUSHROOM, ITEM_TRIPLE_MUSHROOM, ITEM_TRIPLE_MUSHROOM,
+        ITEM_TRIPLE_MUSHROOM, ITEM_TRIPLE_MUSHROOM, ITEM_TRIPLE_MUSHROOM, ITEM_TRIPLE_MUSHROOM, ITEM_TRIPLE_MUSHROOM,
+        ITEM_BLUE_SPINY_SHELL, ITEM_BLUE_SPINY_SHELL, ITEM_BLUE_SPINY_SHELL, ITEM_BLUE_SPINY_SHELL, ITEM_BLUE_SPINY_SHELL,
+        ITEM_BLUE_SPINY_SHELL, ITEM_BLUE_SPINY_SHELL, ITEM_BLUE_SPINY_SHELL, ITEM_BLUE_SPINY_SHELL, ITEM_BLUE_SPINY_SHELL,
+    },
+
+    // 4th
+    {
+        ITEM_RED_SHELL, ITEM_RED_SHELL, ITEM_RED_SHELL, ITEM_RED_SHELL, ITEM_RED_SHELL,
+        ITEM_TRIPLE_GREEN_SHELL, ITEM_TRIPLE_GREEN_SHELL, ITEM_TRIPLE_GREEN_SHELL, ITEM_TRIPLE_GREEN_SHELL, ITEM_TRIPLE_GREEN_SHELL,
+        ITEM_TRIPLE_GREEN_SHELL, ITEM_TRIPLE_GREEN_SHELL, ITEM_TRIPLE_GREEN_SHELL, ITEM_TRIPLE_GREEN_SHELL, ITEM_TRIPLE_GREEN_SHELL,
+        ITEM_TRIPLE_GREEN_SHELL, ITEM_TRIPLE_GREEN_SHELL, ITEM_TRIPLE_GREEN_SHELL, ITEM_TRIPLE_GREEN_SHELL, ITEM_TRIPLE_GREEN_SHELL,
+        ITEM_TRIPLE_RED_SHELL, ITEM_TRIPLE_RED_SHELL, ITEM_TRIPLE_RED_SHELL, ITEM_TRIPLE_RED_SHELL, ITEM_TRIPLE_RED_SHELL,
+        ITEM_TRIPLE_RED_SHELL, ITEM_TRIPLE_RED_SHELL, ITEM_TRIPLE_RED_SHELL, ITEM_TRIPLE_RED_SHELL, ITEM_TRIPLE_RED_SHELL,
+        ITEM_TRIPLE_RED_SHELL, ITEM_TRIPLE_RED_SHELL, ITEM_TRIPLE_RED_SHELL, ITEM_TRIPLE_RED_SHELL, ITEM_TRIPLE_RED_SHELL,
+        ITEM_TRIPLE_RED_SHELL, ITEM_TRIPLE_RED_SHELL, ITEM_TRIPLE_RED_SHELL, ITEM_TRIPLE_RED_SHELL, ITEM_TRIPLE_RED_SHELL,
+        ITEM_TRIPLE_RED_SHELL, ITEM_TRIPLE_RED_SHELL, ITEM_TRIPLE_RED_SHELL, ITEM_TRIPLE_RED_SHELL, ITEM_TRIPLE_RED_SHELL,
+        ITEM_BLUE_SPINY_SHELL, ITEM_BLUE_SPINY_SHELL, ITEM_BLUE_SPINY_SHELL, ITEM_BLUE_SPINY_SHELL, ITEM_BLUE_SPINY_SHELL,
+        ITEM_BLUE_SPINY_SHELL, ITEM_BLUE_SPINY_SHELL, ITEM_BLUE_SPINY_SHELL, ITEM_BLUE_SPINY_SHELL, ITEM_BLUE_SPINY_SHELL,
+        ITEM_BLUE_SPINY_SHELL, ITEM_BLUE_SPINY_SHELL, ITEM_BLUE_SPINY_SHELL, ITEM_BLUE_SPINY_SHELL, ITEM_BLUE_SPINY_SHELL,
+        ITEM_MUSHROOM, ITEM_MUSHROOM, ITEM_MUSHROOM, ITEM_MUSHROOM, ITEM_MUSHROOM,
+        ITEM_TRIPLE_MUSHROOM, ITEM_TRIPLE_MUSHROOM, ITEM_TRIPLE_MUSHROOM, ITEM_TRIPLE_MUSHROOM, ITEM_TRIPLE_MUSHROOM,
+        ITEM_TRIPLE_MUSHROOM, ITEM_TRIPLE_MUSHROOM, ITEM_TRIPLE_MUSHROOM, ITEM_TRIPLE_MUSHROOM, ITEM_TRIPLE_MUSHROOM,
+        ITEM_TRIPLE_MUSHROOM, ITEM_TRIPLE_MUSHROOM, ITEM_TRIPLE_MUSHROOM, ITEM_TRIPLE_MUSHROOM, ITEM_TRIPLE_MUSHROOM,
+        ITEM_TRIPLE_MUSHROOM, ITEM_TRIPLE_MUSHROOM, ITEM_TRIPLE_MUSHROOM, ITEM_TRIPLE_MUSHROOM, ITEM_TRIPLE_MUSHROOM,
+        ITEM_TRIPLE_MUSHROOM, ITEM_TRIPLE_MUSHROOM, ITEM_TRIPLE_MUSHROOM, ITEM_TRIPLE_MUSHROOM, ITEM_TRIPLE_MUSHROOM,
+        ITEM_TRIPLE_MUSHROOM, ITEM_TRIPLE_MUSHROOM, ITEM_TRIPLE_MUSHROOM, ITEM_TRIPLE_MUSHROOM, ITEM_TRIPLE_MUSHROOM,
+        ITEM_TRIPLE_MUSHROOM, ITEM_TRIPLE_MUSHROOM, ITEM_TRIPLE_MUSHROOM, ITEM_TRIPLE_MUSHROOM, ITEM_TRIPLE_MUSHROOM,
+    },
+};
+
 //! @todo unused?
 f32 D_800E43B0[] = { 65536.0, 0.0, 1.0, 0.0, 0.0, 65536.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 };
 
@@ -3446,7 +3549,7 @@ void func_8007A3F0(s32 objectIndex, s32 arg1) {
 }
 
 void update_object_lakitu_reverse(s32 objectIndex, s32 playerId) {
-    Player* sp2C = &gPlayerOne[playerId];
+    Player* player = &gPlayerOne[playerId];
 
     switch (gObjectList[objectIndex].state) {
         case 0:
@@ -3468,7 +3571,7 @@ void update_object_lakitu_reverse(s32 objectIndex, s32 playerId) {
     }
     switch (gObjectList[objectIndex].unk_0D6) { /* switch 1; irregular */
         case 1:                                 /* switch 1 */
-            if ((gObjectList[objectIndex].state >= 3) && (!(sp2C->effects & REVERSE_EFFECT))) {
+            if ((gObjectList[objectIndex].state >= 3) && (!(player->effects & REVERSE_EFFECT))) {
                 func_80086F10(objectIndex, 6, &D_800E69F4);
                 gObjectList[objectIndex].unk_0D6 = 2;
                 gObjectList[objectIndex].unk_04C = 0x00000050;
@@ -3622,6 +3725,7 @@ void func_8007ABFC(s32 playerId, bool arg1) {
 
     if (playerHUD[playerId].raceCompleteBool == false) {
         itemWindow = gItemWindowObjectByPlayerId[playerId];
+        // checks if already have item
         if (func_80072354(itemWindow, 4) != 0) {
             init_object(itemWindow, 0);
             if (arg1 != 0) {
@@ -3681,8 +3785,13 @@ u8 gen_random_item(s16 rank, s16 isCpu) {
                 curve = segmented_to_virtual((void*) common_versus_3_player_item_curve);
                 break;
             case FOUR_PLAYERS_SELECTED:
-                curve = segmented_to_virtual((void*) common_versus_4_player_item_curve);
-            break;
+                if (gStrategicItems) {
+                    curve = segmented_to_virtual((void*) common_4p_strategic_item_curve);
+                }
+                else {
+                    curve = segmented_to_virtual((void*) common_versus_4_player_item_curve);
+                }
+                break;
         }
         randomItem = *((rank * 100) + curve + sRandomItemIndex);
 
@@ -3735,7 +3844,7 @@ s32 func_8007B040(s32 objectIndex, s32 playerId) {
     s32 sp50[4];
     s32 sp40[4];
     s32 var_v1_2;
-    Player* sp38;
+    Player* player;
     s16 temp_a1;
 
     var_a3 = 0;
@@ -3768,10 +3877,10 @@ s32 func_8007B040(s32 objectIndex, s32 playerId) {
             temp_v1 = sp50[var_v1];
             gObjectList[objectIndex].unk_0D1 = temp_v1;
             temp_a0 = gItemWindowObjectByPlayerId[temp_v1];
-            sp38 = &gPlayerOne[temp_v1];
+            player = &gPlayerOne[temp_v1];
             func_800722A4(temp_a0, 1);
             gObjectList[temp_a0].type = 0;
-            sp38->currentItemCopy = 0;
+            player->currentItemCopy = 0;
             if (func_80072320(temp_a0, 2) != 0) {
                 func_800722CC(temp_a0, 2);
                 gObjectList[temp_a0].animationTimer = 0;
@@ -3809,146 +3918,145 @@ void func_8007B254(s32 objectIndex, s32 arg1) {
         func_800C8F80(arg1, 0x0100FE1CU);
     }
 }
-
 void func_8007B34C(s32 playerId) {
-    s32 temp_s0;
+    s32 item_window;
     s32 sp40;
     Object* object;
-    Player* sp38;
+    Player* player;
     struct Controller* new_var;
 
-    temp_s0 = gItemWindowObjectByPlayerId[playerId];
-    sp38 = &gPlayerOne[playerId];
+    item_window = gItemWindowObjectByPlayerId[playerId];
+    player = &gPlayerOne[playerId];
     sp40 = 0;
     new_var = &gControllerOne[playerId];
-    if (new_var->buttonPressed & 0x2000) {
+    if (new_var->buttonPressed & Z_TRIG) {
         sp40 = 1;
     }
     if (D_80165888 != 0) {
-        init_object(temp_s0, 0);
+        init_object(item_window, 0);
     }
-    object = &gObjectList[temp_s0];
+    object = &gObjectList[item_window];
     switch (object->state) {
         case 1:
-            func_8007B254(temp_s0, playerId);
+            func_8007B254(item_window, playerId);
             break;
         case 2:
             if (gActiveScreenMode == 0) {
                 s16_step_up_towards(&playerHUD[playerId].slideItemBoxY, 0x0040, 4);
                 if (playerHUD[playerId].slideItemBoxY == 0x0040) {
-                    object_next_state(temp_s0);
+                    object_next_state(item_window);
                 }
             } else if (gActiveScreenMode == 3) {
                 if ((playerId == 0) || (playerId == 2)) {
                     s16_step_up_towards(&playerHUD[playerId].slideItemBoxX, 0x0080, 8);
                     if (playerHUD[playerId].slideItemBoxX == 0x0080) {
-                        object_next_state(temp_s0);
+                        object_next_state(item_window);
                     }
                 } else {
                     s16_step_down_towards(&playerHUD[playerId].slideItemBoxX, -0x0080, 8);
                     if (playerHUD[playerId].slideItemBoxX == -0x0080) {
-                        object_next_state(temp_s0);
+                        object_next_state(item_window);
                     }
                 }
             } else {
                 s16_step_up_towards(&playerHUD[playerId].slideItemBoxX, 0x0080, 8);
                 if (playerHUD[playerId].slideItemBoxX == 0x0080) {
-                    object_next_state(temp_s0);
+                    object_next_state(item_window);
                 }
             }
             break;
         case 3:
-            func_80072E54(temp_s0, 1, 0x0000000F, 1, 2, 2);
+            func_80072E54(item_window, 1, 0x0000000F, 1, 2, 2);
             break;
         case 4:
-            func_80072E54(temp_s0, 1, 6, 1, 8, 1);
+            func_80072E54(item_window, 1, 6, 1, 8, 1);
             break;
         case 5:
-            func_80072E54(temp_s0, 1, 4, 1, 0x00000010, 1);
+            func_80072E54(item_window, 1, 4, 1, 0x00000010, 1);
             break;
         case 6:
-            object->textureListIndex = func_8007AFB0(temp_s0, playerId);
+            object->textureListIndex = func_8007AFB0(item_window, playerId);
             object->unk_04C = 8;
             object->unk_0D6 = 2;
-            object_next_state(temp_s0);
+            object_next_state(item_window);
             func_800C9018((u8) playerId, SOUND_ARG_LOAD(0x01, 0x00, 0xFE, 0x1C));
             func_800C8F80((u8) playerId, SOUND_ARG_LOAD(0x01, 0x00, 0xFE, 0x47));
             break;
         case 7:
-            func_80072D3C(temp_s0, (s32) object->unk_0A2, 0, 8, 0x0000000A);
+            func_80072D3C(item_window, (s32) object->unk_0A2, 0, 8, 0x0000000A);
             break;
         case 9:
-            func_800722CC(temp_s0, 4);
-            func_80073600(temp_s0);
+            func_800722CC(item_window, 4);
+            func_80073600(item_window);
             object->textureListIndex = 0;
-            object_next_state(temp_s0);
+            object_next_state(item_window);
             break;
         case 10:
-            set_and_run_timer_object(temp_s0, 0x00000014);
+            set_and_run_timer_object(item_window, 0x00000014);
             break;
         case 11:
             if (gActiveScreenMode == 0) {
                 if (s16_step_down_towards(&playerHUD[playerId].slideItemBoxY, 0, 4) != 0) {
-                    object_next_state(temp_s0);
+                    object_next_state(item_window);
                 }
             } else if (gActiveScreenMode == 3) {
                 if ((playerId == 0) || (playerId == 2)) {
                     s16_step_down_towards(&playerHUD[playerId].slideItemBoxX, 0, 8);
                     if (playerHUD[playerId].slideItemBoxX == 0) {
-                        object_next_state(temp_s0);
+                        object_next_state(item_window);
                     }
                 } else {
                     s16_step_up_towards(&playerHUD[playerId].slideItemBoxX, 0, 8);
                     if (playerHUD[playerId].slideItemBoxX == 0) {
-                        object_next_state(temp_s0);
+                        object_next_state(item_window);
                     }
                 }
             } else if (s16_step_down_towards(&playerHUD[playerId].slideItemBoxX, 0, 8) != 0) {
-                object_next_state(temp_s0);
+                object_next_state(item_window);
             }
             break;
         case 12:
-            func_80072428(temp_s0);
+            func_80072428(item_window);
             break;
         case 20:
             if (object->unk_0A2 == 0x000B) {
-                func_80072D3C(temp_s0, object->unk_0A2, 0, 8, 0x0000000A);
+                func_80072D3C(item_window, object->unk_0A2, 0, 8, 0x0000000A);
             } else {
-                func_80072D3C(temp_s0, object->unk_0A2, 0x0000000B, 8, 0x0000000A);
+                func_80072D3C(item_window, object->unk_0A2, 0x0000000B, 8, 0x0000000A);
             }
             break;
         case 21:
-            func_800726CC(temp_s0, 8);
+            func_800726CC(item_window, 8);
             object->unk_0D6 = 2;
             break;
         case 30:
             if (object->unk_0A2 == 0x000B) {
-                func_80072D3C(temp_s0, object->unk_0A2, 0, 8, 0x0000000A);
+                func_80072D3C(item_window, object->unk_0A2, 0, 8, 0x0000000A);
             } else {
-                func_80072D3C(temp_s0, object->unk_0A2, 0x0000000B, 8, 0x0000000A);
+                func_80072D3C(item_window, object->unk_0A2, 0x0000000B, 8, 0x0000000A);
             }
             break;
         case 31:
-            func_800726CC(temp_s0, 9);
+            func_800726CC(item_window, 9);
             break;
         case 40:
             if (object->unk_0A2 == 0x000D) {
-                func_80072D3C(temp_s0, object->unk_0A2, 0x0000000E, 8, 0x0000000A);
+                func_80072D3C(item_window, object->unk_0A2, 0x0000000E, 8, 0x0000000A);
             } else {
-                func_80072D3C(temp_s0, object->unk_0A2, 0x0000000D, 8, 0x0000000A);
+                func_80072D3C(item_window, object->unk_0A2, 0x0000000D, 8, 0x0000000A);
             }
             break;
         case 41:
-            func_800726CC(temp_s0, 8);
+            func_800726CC(item_window, 8);
             break;
         case 50:
-            func_80072D3C(temp_s0, (s32) object->unk_0A2, 0, 8, 0x00000064);
+            func_80072D3C(item_window, (s32) object->unk_0A2, 0, 8, 0x00000064);
             break;
         case 0:
         default:
             break;
     }
-    if (func_80072320(temp_s0, 2) != 0) {
+    if (func_80072320(item_window, 2) != 0) {
         if (object->animationTimer == 0) {
             consume_item(playerId);
         } else {
@@ -3962,35 +4070,35 @@ void func_8007B34C(s32 playerId) {
             switch (object->unk_0D6) { /* switch 1; irregular */
                 case 1:                /* switch 1 */
                     if (sp40 != 0) {
-                        func_80073600(temp_s0);
-                        func_800726CC(temp_s0, 6);
+                        func_80073600(item_window);
+                        func_800726CC(item_window, 6);
                     }
                     break;
                 case 2: /* switch 1 */
-                    set_type_object(temp_s0, (s32) object->unk_0A2);
+                    set_type_object(item_window, (s32) object->unk_0A2);
                     object->unk_0D6 = 3;
                     break;
                 case 3: /* switch 1 */
                     if (object->type == 0) {
-                        if (func_80072354(temp_s0, 1) != 0) {
+                        if (func_80072354(item_window, 1) != 0) {
                             if (object->unk_0A2 == 0x000B) {
-                                if (func_8007B040(temp_s0, playerId) != 0) {
-                                    func_800726CC(temp_s0, 0x00000014);
+                                if (func_8007B040(item_window, playerId) != 0) {
+                                    func_800726CC(item_window, 0x00000014);
                                     object->unk_0D6 = 0;
                                 } else {
-                                    func_800726CC(temp_s0, 9);
+                                    func_800726CC(item_window, 9);
                                 }
                             } else if ((object->unk_0A2 == 0x000D) || (object->unk_0A2 == 0x000E)) {
                                 object->unk_0A2--;
-                                set_type_object(temp_s0, (s32) object->unk_0A2);
+                                set_type_object(item_window, (s32) object->unk_0A2);
                                 object->unk_0D6 = 3;
-                                func_800726CC(temp_s0, 0x00000028);
+                                func_800726CC(item_window, 0x00000028);
                             } else {
-                                func_800726CC(temp_s0, 9);
+                                func_800726CC(item_window, 9);
                             }
                         } else {
-                            func_800722CC(temp_s0, 1);
-                            func_800726CC(temp_s0, 0x0000001E);
+                            func_800722CC(item_window, 1);
+                            func_800726CC(item_window, 0x0000001E);
                             object->unk_0D6 = 0;
                         }
                     }
@@ -4000,11 +4108,11 @@ void func_8007B34C(s32 playerId) {
     }
     object->activeTLUT = (u8*) gItemWindowTLUTs[object->textureListIndex];
     object->activeTexture = gItemWindowTextures[object->textureListIndex];
-    sp38->currentItemCopy = object->type;
+    player->currentItemCopy = object->type;
 }
 
-void func_8007BB9C(s32 arg0) {
-    func_8007B34C(arg0);
+void func_8007BB9C(s32 playerId) {
+    func_8007B34C(playerId);
 }
 
 void func_8007BBBC(s32 objectIndex) {
@@ -4643,6 +4751,7 @@ void func_8007D714(s32 arg0) {
     }
 }
 
+// bat recoil
 void func_8007D794(s32 objectIndex) {
     if (gCCSelection == CC_50) {
         func_80089A04(objectIndex, 0.5f, 0.2f);
@@ -4764,6 +4873,7 @@ void update_bat(void) {
 
             func_8007D8D4(temp_s0, 1);
             func_8007DAF8(temp_s0, 1);
+            // bat recoil
             func_8007D794(temp_s0);
             if (object->state == 0) {
                 delete_object_wrapper(&gObjectParticle2[var_s2]);
@@ -4789,6 +4899,7 @@ void update_bat(void) {
 
             func_8007D8D4(temp_s0, 2);
             func_8007DAF8(temp_s0, 2);
+            // bat recoil
             func_8007D794(temp_s0);
             if (object->state == 0) {
                 delete_object_wrapper(&gObjectParticle3[var_s2]);
@@ -5972,20 +6083,21 @@ void func_80080A4C(s32 objectIndex, s32 cameraPlayerId) {
 
 void func_80080B28(s32 objectIndex, s32 playerId) {
     f32 temp_f0;
-    Player* temp_s0;
+    Player* player;
 
-    temp_s0 = &gPlayerOne[playerId];
+    player = &gPlayerOne[playerId];
     if (is_obj_flag_status_active(objectIndex, 0x00000200) != 0) {
-        if (!(temp_s0->triggers & THWOMP_SQUISH_TRIGGER)) {
-            temp_f0 = func_80088F54(objectIndex, temp_s0);
-            if ((temp_f0 <= 9.0) && !(temp_s0->effects & SQUISH_EFFECT) &&
-                (has_collided_horizontally_with_player(objectIndex, temp_s0) != 0)) {
-                if ((temp_s0->type & PLAYER_EXISTS) && !(temp_s0->type & 0x100)) {
-                    if (!(temp_s0->effects & STAR_EFFECT)) {
+        if (!(player->triggers & THWOMP_SQUISH_TRIGGER)) {
+            temp_f0 = func_80088F54(objectIndex, player);
+            if ((temp_f0 <= 9.0) && !(player->effects & SQUISH_EFFECT) &&
+                (has_collided_horizontally_with_player(objectIndex, player) != 0)) {
+                if ((player->type & PLAYER_EXISTS) && !(player->type & PLAYER_INVISIBLE_OR_BOMB)) {
+                    if (!(player->effects & STAR_EFFECT)) {
+                        //adds recoil for thwomp
                         func_80089474(objectIndex, playerId, 1.4f, 1.1f, SOUND_ARG_LOAD(0x19, 0x00, 0xA0, 0x4C));
                     } else if (func_80072354(objectIndex, 0x00000040) != 0) {
-                        if (temp_s0->type & 0x1000) {
-                            func_800C98B8(temp_s0->pos, temp_s0->velocity, SOUND_ARG_LOAD(0x19, 0x01, 0xA2, 0x4A));
+                        if (player->type & PLAYER_CPU) {
+                            func_800C98B8(player->pos, player->velocity, SOUND_ARG_LOAD(0x19, 0x01, 0xA2, 0x4A));
                         } else {
                             func_800C9060((u8) playerId, SOUND_ARG_LOAD(0x19, 0x01, 0xA2, 0x4A));
                         }
@@ -5998,21 +6110,21 @@ void func_80080B28(s32 objectIndex, s32 playerId) {
                     }
                 }
             } else if ((temp_f0 <= 17.5) && (func_80072320(objectIndex, 1) != 0) &&
-                       (is_within_horizontal_distance_of_player(objectIndex, temp_s0, (temp_s0->speed * 0.5) + 7.0) !=
+                       (is_within_horizontal_distance_of_player(objectIndex, player, (player->speed * 0.5) + 7.0) !=
                         0)) {
-                if ((temp_s0->type & PLAYER_EXISTS) && !(temp_s0->type & 0x100)) {
+                if ((player->type & PLAYER_EXISTS) && !(player->type & PLAYER_INVISIBLE_OR_BOMB)) {
                     if (is_obj_flag_status_active(objectIndex, 0x04000000) != 0) {
                         func_80072180();
                     }
                     func_800722A4(objectIndex, 2);
-                    temp_s0->unk_040 = (s16) objectIndex;
-                    temp_s0->unk_046 |= 2;
-                    temp_s0->triggers |= THWOMP_SQUISH_TRIGGER;
-                    func_80088FF0(temp_s0);
+                    player->unk_040 = (s16) objectIndex;
+                    player->unk_046 |= 2;
+                    player->triggers |= THWOMP_SQUISH_TRIGGER;
+                    func_80088FF0(player);
                 }
             }
         } else {
-            func_80088FF0(temp_s0);
+            func_80088FF0(player);
         }
     }
 }
@@ -6383,7 +6495,7 @@ void func_80081D34(s32 objectIndex) {
     for (playerIndex = 0; playerIndex < D_8018D158; playerIndex++, player++, var_s4++) {
         if ((is_obj_flag_status_active(objectIndex, 0x00000200) != 0) && !(player->effects & BOO_EFFECT) &&
             (has_collided_with_player(objectIndex, player) != 0)) {
-            if ((player->type & PLAYER_EXISTS) && !(player->type & 0x100)) {
+            if ((player->type & PLAYER_EXISTS) && !(player->type & PLAYER_INVISIBLE_OR_BOMB)) {
                 var_s5 = 1;
                 object = &gObjectList[objectIndex];
                 if (is_obj_flag_status_active(objectIndex, 0x04000000) != 0) {
@@ -7116,10 +7228,10 @@ void func_80083F18(s32 objectIndex) {
 
 void func_80083FD0(s32 objectIndex, s32 arg1, s32 playerId) {
     Object* object;
-    Player* sp20;
+    Player* player;
 
     object = &gObjectList[objectIndex];
-    sp20 = &gPlayerOne[playerId];
+    player = &gPlayerOne[playerId];
     object->unk_084[7] = playerId;
     init_object(objectIndex, 0);
     object->activeTLUT = d_course_sherbet_land_ice;
@@ -7128,9 +7240,9 @@ void func_80083FD0(s32 objectIndex, s32 arg1, s32 playerId) {
     object->velocity[1] = ((f32) random_int(0x0032U) * 0.05) + 1.0;
     object->unk_034 = ((f32) random_int(0x000AU) * 0.1) + 1.0;
     object->direction_angle[1] = D_801657A2 * arg1;
-    object->origin_pos[0] = (sp20->pos[0] + random_int(0x0014U)) - 10.0f;
-    object->origin_pos[1] = (sp20->pos[1] - 10.0) + random_int(0x000AU);
-    object->origin_pos[2] = (sp20->pos[2] + random_int(0x0014U)) - 10.0f;
+    object->origin_pos[0] = (player->pos[0] + random_int(0x0014U)) - 10.0f;
+    object->origin_pos[1] = (player->pos[1] - 10.0) + random_int(0x000AU);
+    object->origin_pos[2] = (player->pos[2] + random_int(0x0014U)) - 10.0f;
 }
 
 void func_8008421C(UNUSED s32 arg0, s32 playerId) {
@@ -7522,6 +7634,7 @@ void update_penguins(void) {
             }
             func_800850B0(objectIndex, var_s1);
         }
+        // penguin recoil values
         if (func_80072320(objectIndex, 1) != 0) {
             func_80089820(objectIndex, 1.75f, 1.5f, 0x1900A046U);
         } else if (func_80072320(objectIndex, 8) != 0) {

@@ -276,6 +276,7 @@ void update_actor_red_blue_shell(struct ShellActor* shell) {
 
             if ((controller->buttonDepressed & Z_TRIG) != 0) {
                 controller->buttonDepressed &= ~Z_TRIG;
+                remove_player_item(shell->playerId);
                 shell->state = RELEASED_SHELL;
                 if (player->unk_0C0 > 0) {
                     shell->rotAngle = 0x78E3;
@@ -460,7 +461,10 @@ void update_actor_red_blue_shell(struct ShellActor* shell) {
             shell->pos[1] += shell->velocity[1];
             if (shell->someTimer == 0) {
                 destroy_actor((struct Actor*) shell);
-                gNumSpawnedShells -= 1;
+                // bugfix toggle for modified shell limit modes
+                if (gTournamentShellLimit != 0) {
+                    gNumSpawnedShells -= 1;
+                }
             }
             break;
         case BLUE_SHELL_LOCK_ON:
@@ -475,7 +479,7 @@ void update_actor_red_blue_shell(struct ShellActor* shell) {
                 shell->state = BLUE_SHELL_TARGET_ELIMINATED;
             }
             break;
-        case 9:
+        case BLUE_SHELL_TARGET_ELIMINATED:
             func_802B3E7C(shell, &gPlayers[shell->targetPlayer]);
             break;
         default:

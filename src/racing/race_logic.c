@@ -12,7 +12,6 @@
 #include "main.h"
 #include "code_800029B0.h"
 #include "code_80057C60.h"
-#include "code_80281780.h"
 #include "update_objects.h"
 #include "menu_items.h"
 #include "cpu_vehicles_camera_path.h"
@@ -26,9 +25,11 @@
 #include "menus.h"
 #include "seq_ids.h"
 #include "spawn_players.h"
+#include "practice.h"
 
 #pragma intrinsic(sqrtf)
 
+extern s8 gVSPoints[8];
 extern s8 gCharacterSelections[8];
 extern s8 gCharacterIdByGPOverallRank[8];
 
@@ -577,7 +578,7 @@ void func_8028EF28(void) {
             player->lapCount++;
 
             // if slot has an active player
-            if ((player->type & PLAYER_HUMAN) != 0) {
+            if (player->type & PLAYER_HUMAN) {
                 // if player finishes (3 = starting 4th lap = finished)
                 if (player->lapCount == 3) {
                     add_cinematic_mode(playerId);
@@ -678,7 +679,7 @@ void func_8028EF28(void) {
                     }
 
                 } else if (player->lapCount == 2) {
-                    if ((player->type & 0x100) != 0) {
+                    if ((player->type & PLAYER_INVISIBLE_OR_BOMB) != 0) {
                         return;
                     }
                     if ((D_802BA032 & 0x4000) == 0) {
@@ -848,9 +849,9 @@ void func_8028F914(void) {
 
 void func_8028F970(void) {
     s32 i;
-    static u16 sPauseHoldCounter[4];
+    static s16 sPauseHoldCounter[4];
 
-    if (D_8015F890) {
+    if (isTimeTrialReplay) {
         return;
     }
 
@@ -883,6 +884,7 @@ void func_8028F970(void) {
         // only run extended pause in VS mode
         if (gModeSelection == VERSUS) {
             // pausing is gated by sPauseHoldCounter, which increments every frame player i holds start
+            // also gated by gIsGamePaused, so you can easily unpause the game
             if ((controller->button & START_BUTTON) && (!(controller->button & R_TRIG)) &&
                 (!(controller->button & L_TRIG)) && (sPauseHoldCounter[i] >= 15)) {
                 func_8028DF00();
@@ -890,18 +892,7 @@ void func_8028F970(void) {
                 controller->buttonPressed = 0;
                 func_800C9F90(1);
                 gPauseTriggered = 1;
-                sPauseHoldCounter[i] = 0;
-                if (gModeSelection == TIME_TRIALS) {
-                    if (gPlayerOne->type & (PLAYER_EXISTS | PLAYER_INVISIBLE_OR_BOMB)) {
-                        func_80005AE8(gPlayerOne);
-                    }
-                    if (gPlayerTwo->type & (PLAYER_EXISTS | PLAYER_INVISIBLE_OR_BOMB)) {
-                        func_80005AE8(gPlayerTwo);
-                    }
-                    if (gPlayerThree->type & (PLAYER_EXISTS | PLAYER_INVISIBLE_OR_BOMB)) {
-                        func_80005AE8(gPlayerThree);
-                    }
-                }
+                sPauseHoldCounter[i] = -10000;
                 return;
             }
         }
@@ -1001,7 +992,7 @@ void end_demo_update(void) {
 }
 // controls races
 void func_8028FCBC(void) {
-    Player* ply = &gPlayers[0];
+    Player* player = &gPlayers[0];
     s32 i;
     u32 phi_v0_4;
 
@@ -1035,11 +1026,11 @@ void func_8028FCBC(void) {
                 func_8005C64C(&D_8018D2AC);
             }
             for (i = 0; i < NUM_PLAYERS; i++) {
-                if ((ply->type & PLAYER_EXISTS) == 0) {
+                if ((player->type & PLAYER_EXISTS) == 0) {
                     continue;
                 }
-                ply->type |= PLAYER_START_SEQUENCE;
-                ply++;
+                player->type |= PLAYER_START_SEQUENCE;
+                player++;
             }
             D_800DC5B8 = 1;
             break;
@@ -1062,7 +1053,7 @@ void func_8028FCBC(void) {
                     for (i = 0; i < gCurrentCourseId; i++) {
                         phi_v0_4 <<= 1;
                     }
-                    if ((D_8015F890 == 0) && (!(D_800DC5AC & phi_v0_4))) {
+                    if ((isTimeTrialReplay == 0) && (!(D_800DC5AC & phi_v0_4))) {
                         func_80092630();
                         D_800DC5AC |= phi_v0_4;
                     }
@@ -1133,7 +1124,7 @@ void func_8028FCBC(void) {
                     break;
                 case TIME_TRIALS:
                     gDemoTimer = 360;
-                    if (D_8015F890 != 0) {
+                    if (isTimeTrialReplay != 0) {
                         gRaceState = 7;
                     } else {
                         gRaceState = 5;
@@ -1209,7 +1200,6 @@ void func_802903B0(void) {
     gGotoMode = RACING;
 }
 
-
 // proceed to next track in selection (vs mode only)
 void gotoNextTrack(void) {
     s8 prevCupSelection;
@@ -1226,9 +1216,8 @@ void gotoNextTrack(void) {
             if (gCupSelection > 3) {
                 gCupSelection = 0; 
             }
-            gCurrentCourseId = gCupCourseOrder[gCupSelection][gCourseIndexInCup];
         }
-    }
+    } 
     // VA track order
     else if (gTournamentCourseMode == 0) {
         if (!(gCourseIndexInCup == COURSE_FOUR)) {
@@ -1254,7 +1243,6 @@ void gotoNextTrack(void) {
                 gCupSelection = MUSHROOM_CUP; 
             }
         }
-        gCurrentCourseId = gCupCourseOrder[gCupSelection][gCourseIndexInCup];
     }
     // random track order
     else if (gTournamentCourseMode == 2) {
@@ -1268,6 +1256,7 @@ void gotoNextTrack(void) {
         D_800DC540 = gCupSelection;
         gCourseIndexInCup = (s8) gPerCupIndexByCourseId[gCurrentCourseId];
     }
+    gCurrentCourseId = gCupCourseOrder[gCupSelection][gCourseIndexInCup];
     gIsInQuitToMenuTransition = 1;
     gQuitToMenuTransitionCounter = 5;
     gGotoMode = RACING;
@@ -1381,24 +1370,24 @@ void func_802903D8(Player* playerOne, Player* playerTwo) {
 }
 
 void func_802909F0(void) {
-    Player* ply;
-    Player* ply2;
+    Player* player;
+    Player* player2;
     s32 i;
     s32 k;
 
     for (i = 0; i < 7; i++) {
-        ply = &gPlayers[i];
+        player = &gPlayers[i];
 
-        if ((ply->type & PLAYER_EXISTS) && (!(ply->effects & BOO_EFFECT)) &&
-            (!(ply->type & PLAYER_INVISIBLE_OR_BOMB)) && (!(ply->effects & SQUISH_EFFECT))) {
+        if ((player->type & PLAYER_EXISTS) && (!(player->effects & BOO_EFFECT)) &&
+            (!(player->type & PLAYER_INVISIBLE_OR_BOMB)) && (!(player->effects & SQUISH_EFFECT))) {
 
             for (k = i + 1; k < NUM_PLAYERS; k++) {
-                ply2 = &gPlayers[k];
+                player2 = &gPlayers[k];
 
-                if ((ply2->type & PLAYER_EXISTS) && (!(ply2->effects & BOO_EFFECT)) &&
-                    (!(ply2->type & PLAYER_INVISIBLE_OR_BOMB)) && (!(ply2->effects & SQUISH_EFFECT))) {
+                if ((player2->type & PLAYER_EXISTS) && (!(player2->effects & BOO_EFFECT)) &&
+                    (!(player2->type & PLAYER_INVISIBLE_OR_BOMB)) && (!(player2->effects & SQUISH_EFFECT))) {
 
-                    func_802903D8(ply, ply2);
+                    func_802903D8(player, player2);
                 }
             }
         }

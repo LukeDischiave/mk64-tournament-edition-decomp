@@ -219,23 +219,23 @@ s32 get_player_index_for_player(Player* player) {
 }
 
 void func_80027DA8(Player* player, s8 playerId) {
-    if (D_8015F890 != 1) {
-        if ((player->type & 0x10) != 0x10) {
-            if (((D_8018D168 == 1) && ((player->type & PLAYER_HUMAN) == 0x4000)) && ((player->type & 0x100) != 0x100)) {
+    if (isTimeTrialReplay != 1) {
+        if ((player->type & PLAYER_UNKNOWN_0x10) != PLAYER_UNKNOWN_0x10) {
+            if (((D_8018D168 == 1) && ((player->type & PLAYER_HUMAN) == PLAYER_HUMAN)) && ((player->type & PLAYER_INVISIBLE_OR_BOMB) != PLAYER_INVISIBLE_OR_BOMB)) {
                 func_800C94A4(playerId);
-                player->type |= 0x10;
-            } else if ((player->type & 0x2000) == 0) {
+                player->type |= PLAYER_UNKNOWN_0x10;
+            } else if ((player->type & PLAYER_START_SEQUENCE) == 0) {
                 func_800C9A88(playerId);
-                player->type |= 0x10;
+                player->type |= PLAYER_UNKNOWN_0x10;
             }
         }
-    } else if ((player->type & 0x10) != 0x10) {
+    } else if ((player->type & PLAYER_UNKNOWN_0x10) != PLAYER_UNKNOWN_0x10) {
         if ((D_8018D168 == 1) && (player == gPlayerOne)) {
             func_800C94A4(playerId);
-            player->type |= 0x10;
-        } else if ((player->type & 0x2000) == 0) {
+            player->type |= PLAYER_UNKNOWN_0x10;
+        } else if ((player->type & PLAYER_START_SEQUENCE) == 0) {
             func_800C9A88(playerId);
-            player->type |= 0x10;
+            player->type |= PLAYER_UNKNOWN_0x10;
         }
     }
 }
@@ -558,7 +558,7 @@ void func_80028864(Player* player, Camera* camera, s8 playerId, s8 screenId) {
     } else if ((player->type & PLAYER_STAGING) == PLAYER_STAGING) {
         func_8002D028(player, playerId);
         func_8002F730(player, camera, screenId, playerId);
-    } else if (player->type & 0x80) {
+    } else if (player->type & PLAYER_UNKNOWN_0x80) {
         func_8002D268(player, camera, screenId, playerId);
     } else {
         if ((player->type & PLAYER_HUMAN) != PLAYER_HUMAN) {
@@ -1123,7 +1123,7 @@ void func_8002A79C(Player* player, s8 playerIndex) {
         player->unk_23A = 0;
         player->driftState = 0;
         player->unk_228 = 0;
-        if (D_8015F890 != 1) {
+        if (isTimeTrialReplay != 1) {
             if ((player->type & PLAYER_HUMAN) && !(player->type & PLAYER_INVISIBLE_OR_BOMB)) {
                 func_800C9250(playerIndex);
             }
@@ -1558,17 +1558,17 @@ UNUSED void func_8002B8A4(Player* player_one, Player* player_two) {
 }
 
 void func_8002B9CC(Player* player, s8 playerIndex, UNUSED s32 arg2) {
-    f32 temp_f0;
-    f32 temp_f2;
-    f32 temp_f14;
+    f32 recoilX;
+    f32 recoilY;
+    f32 recoilZ;
     s16 temp;
     s16 temp2;
 
     if ((player->unk_046 & 2) == 2) {
-        temp_f0 = D_8018CE10[playerIndex].unk_04[0];
-        temp_f2 = 0;
-        temp_f14 = D_8018CE10[playerIndex].unk_04[2];
-        if (sqrtf((temp_f0 * temp_f0) + (temp_f2 * temp_f2) + (temp_f14 * temp_f14)) >= 6.5) {
+        recoilX = gRecoil[playerIndex].velocity[0];
+        recoilY = 0;
+        recoilZ = gRecoil[playerIndex].velocity[2];
+        if (sqrtf((recoilX * recoilX) + (recoilY * recoilY) + (recoilZ * recoilZ)) >= 6.5) {
             player->unk_08C /= 4;
             player->currentSpeed /= 4;
             if (!(player->effects & BANANA_SPINOUT_EFFECT) && !(player->effects & DRIVING_SPINOUT_EFFECT)) {
@@ -1576,10 +1576,10 @@ void func_8002B9CC(Player* player, s8 playerIndex, UNUSED s32 arg2) {
             }
         }
     } else {
-        temp_f0 = gPlayerLastVelocity[playerIndex][0] - player->velocity[0];
-        temp_f2 = gPlayerLastVelocity[playerIndex][1] - player->velocity[1];
-        temp_f14 = gPlayerLastVelocity[playerIndex][2] - player->velocity[2];
-        if (sqrtf((temp_f0 * temp_f0) + (temp_f2 * temp_f2) + (temp_f14 * temp_f14)) >= 4.2) {
+        recoilX = gPlayerLastVelocity[playerIndex][0] - player->velocity[0];
+        recoilY = gPlayerLastVelocity[playerIndex][1] - player->velocity[1];
+        recoilZ = gPlayerLastVelocity[playerIndex][2] - player->velocity[2];
+        if (sqrtf((recoilX * recoilX) + (recoilY * recoilY) + (recoilZ * recoilZ)) >= 4.2) {
             player->unk_08C /= 4;
             player->currentSpeed /= 4;
             if (!(player->effects & BANANA_SPINOUT_EFFECT) && !(player->effects & DRIVING_SPINOUT_EFFECT)) {
@@ -2066,7 +2066,7 @@ void func_8002D028(Player* player, s8 playerIndex) {
     if (temp_f18 <= 8.0f) {
         adjust_angle(&player->rotation[1], -0x8000, 0x016C);
         if ((player->rotation[1] < (-0x7F41)) || (player->rotation[1] > 0x7F41)) {
-            player->type &= ~0x0200;
+            player->type &= ~PLAYER_STAGING;
         }
         player->unk_08C = 0;
         player->speed = 0;
@@ -2241,9 +2241,9 @@ void func_8002D268(Player* player, UNUSED Camera* camera, s8 screenId, s8 player
     player->oldPos[0] = player->pos[0];
     player->oldPos[2] = player->pos[2];
     player->oldPos[1] = player->pos[1];
-    nextX = posX + player->velocity[0] + D_8018CE10[playerId].unk_04[0];
+    nextX = posX + player->velocity[0] + gRecoil[playerId].velocity[0];
     nextY = posY + player->velocity[1];
-    nextZ = posZ + player->velocity[2] + D_8018CE10[playerId].unk_04[2];
+    nextZ = posZ + player->velocity[2] + gRecoil[playerId].velocity[2];
 
     if (((((player->unk_0CA & 2) != 2) && ((player->unk_0CA & 8) != 8)) &&
          ((player->effects & SQUISH_EFFECT) != SQUISH_EFFECT)) &&
@@ -2366,8 +2366,9 @@ void func_8002D268(Player* player, UNUSED Camera* camera, s8 screenId, s8 player
     player->previousSpeed = player->speed;
     player->speed = sqrtf(temp2);
 
-    if ((player->unk_08C <= 0.0f) && (player->speed <= 0.08) && (D_8018CE10[playerId].unk_04[0] == 0.0f) &&
-        (D_8018CE10[playerId].unk_04[2] == 0.0f)) {
+    if ((player->unk_08C <= 0.0f) && (player->speed <= 0.08) && (gRecoil[playerId].velocity[0] == 0.0f) &&
+        (gRecoil[playerId].velocity[2] == 0.0f)) {
+        // supposed to set to 0
         newVelocity[0] = newVelocity[0] + (-1 * newVelocity[0]);
         newVelocity[2] = newVelocity[2] + (-1 * newVelocity[2]);
     } else {
@@ -2523,9 +2524,9 @@ void func_8002E594(Player* player, UNUSED Camera* camera, s8 screenId, s8 player
     player->oldPos[1] = player->pos[1];
     player->oldPos[2] = player->pos[2];
 
-    nextX = posX + player->velocity[0] + D_8018CE10[playerId].unk_04[0];
+    nextX = posX + player->velocity[0] + gRecoil[playerId].velocity[0];
     nextY = posY + player->velocity[1];
-    nextZ = posZ + player->velocity[2] + D_8018CE10[playerId].unk_04[2];
+    nextZ = posZ + player->velocity[2] + gRecoil[playerId].velocity[2];
     func_8002AAC0(player);
     nextY += player->kartHopVelocity;
     actor_terrain_collision(&player->collision, player->boundingBoxSize, nextX, nextY, nextZ, player->oldPos[0],
@@ -3785,10 +3786,10 @@ void player_decelerate_global(Player* player, f32 speedReduction, s32 playerInde
     player->unk_098 = (gPlayerCurrentSpeed[playerIndex] * gPlayerCurrentSpeed[playerIndex]) / 25.0f;
 }
 
-void func_80033850(Player* arg0, f32 arg1) {
-    arg0->unk_090 += arg1;
-    if (arg0->unk_090 >= 0.0f) {
-        arg0->unk_090 = 0.0f;
+void func_80033850(Player* player, f32 arg1) {
+    player->unk_090 += arg1;
+    if (player->unk_090 >= 0.0f) {
+        player->unk_090 = 0.0f;
     }
 }
 
@@ -4701,13 +4702,16 @@ void handle_a_press_for_player_during_race(Player* player, struct Controller* co
             }
         }
     }
+    if ((player->type & PLAYER_PRACTICE_START) == PLAYER_PRACTICE_START){
+        player->triggers |= START_BOOST_TRIGGER;
+    }
 }
 
 void handle_a_press_for_all_players_during_race(void) {
-    u16 temp_v0_3;
-    u16 temp_v0_4;
-    u16 temp_v0_5;
-    u16 temp_v0_6;
+    u16 player_two_type;
+    u16 player_three_type;
+    u16 player_two_type_alt;
+    u16 player_three_type_alt;
 
     switch (gActiveScreenMode) {
         case SCREEN_MODE_1P:
@@ -4716,27 +4720,27 @@ void handle_a_press_for_all_players_during_race(void) {
                     handle_a_press_for_player_during_race(gPlayerOne, gControllerOne, 0);
                     return;
                 case TIME_TRIALS:
-                    if (D_8015F890 != 1) {
+                    if (isTimeTrialReplay != 1) {
                         handle_a_press_for_player_during_race(gPlayerOne, gControllerOne, 0);
-                        temp_v0_3 = gPlayerTwo->type;
-                        if (((temp_v0_3 & 0x100) == 0x100) && ((temp_v0_3 & 0x800) != 0x800)) {
+                        player_two_type = gPlayerTwo->type;
+                        if (((player_two_type & PLAYER_INVISIBLE_OR_BOMB) == PLAYER_INVISIBLE_OR_BOMB) && ((player_two_type & PLAYER_CINEMATIC_MODE) != PLAYER_CINEMATIC_MODE)) {
                             handle_a_press_for_player_during_race(gPlayerTwo, gControllerSix, 1);
                         }
-                        temp_v0_4 = gPlayerThree->type;
-                        if (((temp_v0_4 & 0x100) == 0x100) && ((temp_v0_4 & 0x800) != 0x800)) {
+                        player_three_type = gPlayerThree->type;
+                        if (((player_three_type & PLAYER_INVISIBLE_OR_BOMB) == PLAYER_INVISIBLE_OR_BOMB) && ((player_three_type & PLAYER_CINEMATIC_MODE) != PLAYER_CINEMATIC_MODE)) {
                             handle_a_press_for_player_during_race(gPlayerThree, gControllerSeven, 2);
                             return;
                         }
                     } else {
-                        if ((gPlayerOne->type & 0x800) != 0x800) {
+                        if ((gPlayerOne->type & PLAYER_CINEMATIC_MODE) != PLAYER_CINEMATIC_MODE) {
                             handle_a_press_for_player_during_race(gPlayerOne, gControllerEight, 0);
                         }
-                        temp_v0_5 = gPlayerTwo->type;
-                        if (((temp_v0_5 & 0x100) == 0x100) && ((temp_v0_5 & 0x800) != 0x800)) {
+                        player_two_type_alt = gPlayerTwo->type;
+                        if (((player_two_type_alt & PLAYER_INVISIBLE_OR_BOMB) == PLAYER_INVISIBLE_OR_BOMB) && ((player_two_type_alt & PLAYER_CINEMATIC_MODE) != PLAYER_CINEMATIC_MODE)) {
                             handle_a_press_for_player_during_race(gPlayerTwo, gControllerSix, 1);
                         }
-                        temp_v0_6 = gPlayerThree->type;
-                        if (((temp_v0_6 & 0x100) == 0x100) && ((temp_v0_6 & 0x800) != 0x800)) {
+                        player_three_type_alt = gPlayerThree->type;
+                        if (((player_three_type_alt & PLAYER_INVISIBLE_OR_BOMB) == PLAYER_INVISIBLE_OR_BOMB) && ((player_three_type_alt & PLAYER_CINEMATIC_MODE) != PLAYER_CINEMATIC_MODE)) {
                             handle_a_press_for_player_during_race(gPlayerThree, gControllerSeven, 2);
                             return;
                         }
