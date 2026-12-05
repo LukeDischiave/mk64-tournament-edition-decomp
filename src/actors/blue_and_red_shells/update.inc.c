@@ -461,7 +461,10 @@ void update_actor_red_blue_shell(struct ShellActor* shell) {
             shell->pos[1] += shell->velocity[1];
             if (shell->someTimer == 0) {
                 destroy_actor((struct Actor*) shell);
-                gNumSpawnedShells -= 1;
+                // bugfix toggle for modified shell limit modes
+                if (gTournamentShellLimit != 0) {
+                    gNumSpawnedShells -= 1;
+                }
             }
             break;
         case BLUE_SHELL_LOCK_ON:

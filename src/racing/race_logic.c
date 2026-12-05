@@ -29,6 +29,7 @@
 
 #pragma intrinsic(sqrtf)
 
+extern s8 gVSPoints[8];
 extern s8 gCharacterSelections[8];
 extern s8 gCharacterIdByGPOverallRank[8];
 
@@ -1216,7 +1217,7 @@ void gotoNextTrack(void) {
                 gCupSelection = 0; 
             }
         }
-    }
+    } 
     // VA track order
     else if (gTournamentCourseMode == 0) {
         if (!(gCourseIndexInCup == COURSE_FOUR)) {

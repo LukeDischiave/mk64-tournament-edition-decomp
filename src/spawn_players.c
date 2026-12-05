@@ -133,7 +133,14 @@ void spawn_player(Player* player, s8 playerIndex, f32 startingRow, f32 startingC
     // set maximum power
     player->unk_210 = D_800E2568[statsCCIndex][statsCharacterId];
 
-    player->topSpeed = gTopSpeedTable[statsCCIndex][statsCharacterId];
+
+    // 200cc mode overrides 150cc
+    if (g200CC && statsCCIndex == CC_150) {
+        player->topSpeed = gTopSpeed200cc[statsCharacterId];
+    }
+    else {
+        player->topSpeed = gTopSpeedTable[statsCCIndex][statsCharacterId];
+    }
 
     player->pos[0] = startingRow;
     ret = get_surface_height(startingRow, arg4 + 50.0f, startingColumn) + player->boundingBoxSize;
