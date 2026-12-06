@@ -369,7 +369,6 @@ s8 gTournamentMusic = 0;
 s8 gTournamentTrainBoat = 0;
 s8 gTournamentAA = 0;
 s8 gTournamentForceMap = 0;
-s8 gTournamentShellLimit = 0; // not currently in menu
 s8 gTournamentExtraMode = 0;
 s8 gPracticeMode = 0;
 s8 g200CC = 0;
