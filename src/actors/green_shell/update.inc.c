@@ -3,7 +3,6 @@
 #include <code_800029B0.h>
 #include <defines.h>
 #include "collision.h"
-#include "menu_items.h"
 
 /**
  * @brief Updates the green shell actor.
@@ -193,7 +192,6 @@ void update_actor_green_shell(struct ShellActor* shell) {
             shell->pos[1] += shell->velocity[1];
             if (shell->someTimer == 0) {
                 destroy_actor((struct Actor*) shell);
-                gNumSpawnedShells -= 1;
             }
             break;
         default:
