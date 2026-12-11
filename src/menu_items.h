@@ -859,7 +859,6 @@ extern s8 gTournamentWidescreen;
 extern s8 gTournamentMusic;
 extern s8 gTournamentTrainBoat;
 extern s8 gTournamentAA;
-extern s8 gTournamentShellLimit; // unused
 extern s8 gTournamentForceMap;
 extern s8 gTournamentExtraMode;
 extern s8 gPracticeMode;
